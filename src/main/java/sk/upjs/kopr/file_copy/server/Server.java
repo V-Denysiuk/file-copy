@@ -1,37 +1,31 @@
 package sk.upjs.kopr.file_copy.server;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.RandomAccessFile;
-import java.net.ServerSocket;
-import java.net.Socket;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
 public class Server {
+    public static final int SERVER_PORT = 5002;
 
-	public static final int SERVER_PORT = 5000;
-	public static final File FILE_TO_SHARE = new File("___INSERT SOME cca 1GB FILE___");
-	
-	public static void main(String[] args) throws IOException {
-		ExecutorService executor = Executors.newCachedThreadPool();
-		if (! FILE_TO_SHARE.exists() || ! FILE_TO_SHARE.isFile()) {
-			throw new FileNotFoundException("No such file: " + FILE_TO_SHARE);
-		}
-		RandomAccessFile raf = new RandomAccessFile(FILE_TO_SHARE, "r");
-		raf.close();
-		try (ServerSocket ss = new ServerSocket(SERVER_PORT)) {
-			System.out.println("Sharing file " + FILE_TO_SHARE + " with size " + (FILE_TO_SHARE.length()/1_000_000) + " MB");
-			System.out.println("Server is running on port " + SERVER_PORT + " ...");
-
-			while(true) {
-				Socket socket = ss.accept();
-				FileSendTask fileSendTask = new FileSendTask(FILE_TO_SHARE, socket);
-				executor.submit(fileSendTask);
-			}
-		}
-		
-	}
-
+    public static void main(String[] args) throws IOException {
+        if (args.length < 1 || args.length > 2) {
+            System.err.println("Usage: Server <folder> [port]");
+            return;
+        }
+        int port = SERVER_PORT;
+        if (args.length == 2) {
+            try {
+                port = Integer.parseInt(args[1]);
+                if (port < 1 || port > 65535) throw new NumberFormatException();
+            } catch (NumberFormatException ex) {
+                System.err.println("Port must be between 1 and 65535");
+                return;
+            }
+        }
+        File folder = new File(args[0]);
+        try (ShareServer server = new ShareServer(folder, port)) {
+            System.out.println("Sharing directory: " + folder.getAbsolutePath());
+            System.out.println("Port: " + port);
+            System.out.println("Connection code (keep private): " + server.connectionCode());
+            server.run();
+        }
+    }
 }
