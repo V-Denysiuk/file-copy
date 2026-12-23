@@ -16,6 +16,10 @@ From the project directory:
 mvn javafx:run
 ```
 
+## Windows application
+
+The Windows x64 application is built by the **Build Windows app** GitHub Actions workflow. After a successful run, the **FileCopy-Windows-x64** artifact can be downloaded from the workflow run. Extract the archive and run `FileCopy.exe` from the extracted folder. The entire folder is required; Java and Maven do not need to be installed separately. The application is not code-signed.
+
 ## Transfer a folder
 
 1. In **Share**, select a source folder and start sharing. A temporary certificate and connection code are generated for the session.
