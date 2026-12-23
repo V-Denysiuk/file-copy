@@ -46,6 +46,7 @@ public class DirectorySendTask implements Runnable {
                     var attrs = Files.readAttributes(path, java.nio.file.attribute.BasicFileAttributes.class,
                             java.nio.file.LinkOption.NOFOLLOW_LINKS);
                     if (!attrs.isRegularFile() && !attrs.isDirectory()) continue;
+                    if (attrs.isRegularFile() && path.getFileName().toString().equals(".DS_Store")) continue;
                     if (!path.toRealPath().startsWith(rootPath)) throw new IOException("File outside shared folder");
                     String relative = java.util.stream.StreamSupport.stream(rootPath.relativize(path).spliterator(), false)
                             .map(java.nio.file.Path::toString).collect(Collectors.joining("/"));

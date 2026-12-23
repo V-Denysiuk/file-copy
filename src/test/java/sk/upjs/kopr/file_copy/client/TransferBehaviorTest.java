@@ -176,4 +176,12 @@ class TransferBehaviorTest {
         assertArrayEquals(new byte[]{1, 2, 3}, Files.readAllBytes(temp.resolve("large.txt")));
     }
 
+    @Test void legacySenderFinderMetadataIsIgnored(@TempDir Path temp) throws Exception {
+        Files.write(temp.resolve(".DS_Store"), new byte[]{9});
+        Manifest manifest = new Manifest(List.of(new ManifestEntry(".DS_Store", 0, 1)));
+        DirectoryReceiveTask task = receiver(temp, manifest, (in, out) -> { });
+        task.run();
+        assertArrayEquals(new byte[]{9}, Files.readAllBytes(temp.resolve(".DS_Store")));
+    }
+
 }

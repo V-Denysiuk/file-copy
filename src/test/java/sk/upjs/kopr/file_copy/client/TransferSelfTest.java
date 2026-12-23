@@ -50,7 +50,11 @@ public class TransferSelfTest {
             byte[] expected = new byte[250000];
             new java.util.Random(1).nextBytes(expected);
             Files.write(src.resolve("docs/data.bin"), expected);
+            Files.write(src.resolve(".DS_Store"), new byte[]{1, 2});
+            Files.write(src.resolve("docs/.DS_Store"), new byte[]{3, 4});
+            Files.write(dst.resolve(".DS_Store"), new byte[]{9});
             Files.createDirectories(dst.resolve("docs"));
+            Files.write(dst.resolve("docs/.DS_Store"), new byte[]{8});
             Files.write(dst.resolve("docs/data.bin"), Arrays.copyOf(expected, 10000));
             long[] progress = {-1, -1, -1, -1};
             java.util.Map<String, DirectoryReceiveTask.FileState> states = new java.util.concurrent.ConcurrentHashMap<>();
@@ -75,6 +79,8 @@ public class TransferSelfTest {
             check(listed.size() == 2 && listed.contains("empty-file") && listed.contains("docs/data.bin"), "file list excludes directories");
             check(sizes.size() == 2 && sizes.get("empty-file") == 0L && sizes.get("docs/data.bin") == expected.length, "file size metadata");
             check(states.get("empty-file") == DirectoryReceiveTask.FileState.COMPLETE && states.get("docs/data.bin") == DirectoryReceiveTask.FileState.COMPLETE, "file states after transfer");
+            check(Arrays.equals(new byte[]{9}, Files.readAllBytes(dst.resolve(".DS_Store"))), "root Finder metadata remains untouched");
+            check(Arrays.equals(new byte[]{8}, Files.readAllBytes(dst.resolve("docs/.DS_Store"))), "nested Finder metadata remains untouched");
             check(Files.isDirectory(dst.resolve("empty/nested")), "empty directories");
             check(Files.isRegularFile(dst.resolve("empty-file")) && Files.size(dst.resolve("empty-file")) == 0, "empty file");
             check(Arrays.equals(expected, Files.readAllBytes(dst.resolve("docs/data.bin"))), "resumed file bytes");

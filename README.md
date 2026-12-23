@@ -33,7 +33,7 @@ For a test on one computer, enter `localhost` as the server address and use sepa
 
 A transfer can be stopped with **Cancel transfer**. Partial files remain in the destination and can be resumed if their existing content still matches the source. When an existing file conflicts with the source, it can be moved or renamed, or another destination can be selected. Other files may already have been copied.
 
-This version uses a protocol that is incompatible with earlier versions. Both computers must use a compatible version. Symbolic links and special filesystem objects are not copied. The receiving side rejects path components containing a colon or backslash.
+This version uses a protocol that is incompatible with earlier versions. Both computers must use a compatible version. Symbolic links, special filesystem objects and macOS Finder metadata files named `.DS_Store` are not copied. The receiving side rejects path components containing a colon or backslash.
 
 ## Tests
 

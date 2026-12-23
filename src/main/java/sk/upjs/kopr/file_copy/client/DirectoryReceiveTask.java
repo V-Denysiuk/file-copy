@@ -77,7 +77,11 @@ public class DirectoryReceiveTask implements Runnable {
         runner = Thread.currentThread();
         try {
             connections.ensureRunning();
-            Manifest manifest = fetchManifest();
+            Manifest received = fetchManifest();
+            Manifest manifest = new Manifest(received.entries.stream()
+                    .filter(entry -> entry == null || entry.directory || entry.relativePath == null
+                            || !(entry.relativePath.equals(".DS_Store") || entry.relativePath.endsWith("/.DS_Store")))
+                    .toList());
             connections.ensureRunning();
 
             Path destination = destDir.toPath().toRealPath();
