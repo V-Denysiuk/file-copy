@@ -2,6 +2,12 @@
 
 A JavaFX desktop application for copying folders between computers over a network. Multiple files can be transferred concurrently, and partial files can be resumed after their existing content is verified against the source.
 
+## Project background
+
+This university project was developed from a starter implementation provided by the instructor. The initial code included a Java socket server, single-file transfer requests, file metadata handling and a basic transfer test.
+
+Subsequent development extended the project with folder transfers, a JavaFX desktop interface, encrypted connections, transfer progress and cancellation, additional tests, and packaged desktop applications.
+
 ## Requirements
 
 - JDK 21 or later with the `keytool` utility (tested with JDK 23)
